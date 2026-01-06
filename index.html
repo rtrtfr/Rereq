@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Security Breach</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Share Tech Mono',monospace}
+body{
+  background:linear-gradient(135deg,#061a2e,#020b18);
+  height:100vh;overflow:hidden;color:#00eaff
+}
+.container{
+  height:100%;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center
+}
+.glitch{
+  font-size:3.5rem;letter-spacing:4px;
+  text-shadow:0 0 15px #00eaff;
+  animation:glitch 1.5s infinite
+}
+@keyframes glitch{
+  0%{text-shadow:2px 0 red,-2px 0 cyan}
+  50%{text-shadow:-2px 0 red,2px 0 cyan}
+  100%{text-shadow:0 0 15px #00eaff}
+}
+.sub{opacity:.8;margin-top:10px}
+
+.terminal{
+  margin-top:35px;width:90%;max-width:780px;
+  background:rgba(0,0,0,.75);
+  border:1px solid #00eaff55;border-radius:8px;
+  padding:20px;box-shadow:0 0 30px #00eaff33;
+  text-align:left
+}
+.line{margin-bottom:8px}
+.success{color:#00ff9c}
+.warning{color:#ff4d4d}
+
+.progress{
+  margin-top:15px;height:10px;background:#022;
+  border-radius:6px;overflow:hidden
+}
+.bar{
+  height:100%;width:0%;
+  background:linear-gradient(90deg,#00eaff,#00ff9c);
+  animation:load 12s forwards
+}
+@keyframes load{to{width:100%}}
+
+.footer{
+  position:absolute;bottom:20px;opacity:.6;font-size:.9rem
+}
+
+.alert, .perm{
+  position:fixed;inset:0;background:rgba(0,0,0,.92);
+  display:none;align-items:center;justify-content:center;
+  flex-direction:column;text-align:center
+}
+.alert{
+  font-size:3rem;color:#ff4d4d;
+  text-shadow:0 0 20px red;
+  animation:shake .15s infinite
+}
+@keyframes shake{
+  0%{transform:translate(2px,1px)}
+  50%{transform:translate(-2px,-1px)}
+  100%{transform:translate(1px,2px)}
+}
+.perm h2{color:#00eaff;margin-bottom:15px}
+.perm button{
+  padding:12px 25px;background:#00eaff;border:none;
+  font-size:1rem;cursor:pointer;border-radius:6px
+}
+.perm button:hover{opacity:.8}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <div class="glitch">HACK COMPLETED</div>
+  <div class="sub">Unauthorized access confirmed</div>
+
+  <div class="terminal">
+    <div class="line">Target IP: <span class="success">185.23.91.77</span></div>
+    <div class="line">Location: <span class="success">Qom, IR</span></div>
+    <div class="line warning">Camera access: GRANTED 📸</div>
+    <div class="line">Initializing device scan...</div>
+
+    <div class="line success" id="device"></div>
+    <div class="line success" id="os"></div>
+    <div class="line success" id="browser"></div>
+    <div class="line success" id="resolution"></div>
+    <div class="line success" id="language"></div>
+    <div class="line success" id="time"></div>
+
+    <div class="line">Extracting data packets...</div>
+    <div class="line warning">Sensitive data detected</div>
+
+    <div class="progress"><div class="bar"></div></div>
+  </div>
+
+  <div class="footer">SYSTEM STATUS: COMPROMISED</div>
+</div>
+
+<!-- DATA BREACHED -->
+<div class="alert" id="alert">DATA BREACHED</div>
+
+<!-- Permission steps -->
+<div class="perm" id="camPerm">
+  <h2>Requesting Camera Access</h2>
+  <button onclick="requestCamera()">Allow Camera</button>
+</div>
+
+<div class="perm" id="filePerm">
+  <h2>Requesting File Access</h2>
+  <button onclick="requestFiles()">Allow Files</button>
+</div>
+
+<div class="perm" id="photoPerm">
+  <h2>Requesting Photo Access</h2>
+  <button onclick="requestPhotos()">Allow Photos</button>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+/* -------- Accurate Device Detection (Modern + Fallback) -------- */
+(async function detectDevice(){
+  if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+    try{
+      const data = await navigator.userAgentData.getHighEntropyValues(
+        ["platform","model","mobile","uaFullVersion"]
+      );
+      const model = data.model || "Unknown Device";
+      const type = data.mobile ? "Mobile" : "Desktop";
+      $("device").innerText = `Device: ${model} (${type})`;
+      $("os").innerText = `Operating System: ${data.platform}`;
+    }catch{
+      fallbackUA();
+    }
+  } else {
+    fallbackUA();
+  }
+
+  function fallbackUA(){
+    const ua = navigator.userAgent;
+    let device="Unknown Device", os="Unknown OS";
+    if (/iPhone/.test(ua)) {device="iPhone"; os="iOS";}
+    else if (/Android/.test(ua)) {device="Android Device"; os="Android";}
+    else if (/Windows/.test(ua)) {device="Desktop PC"; os="Windows";}
+    else if (/Mac/.test(ua)) {device="Mac"; os="MacOS";}
+    $("device").innerText="Device: "+device;
+    $("os").innerText="Operating System: "+os;
+  }
+})();
+
+(function otherInfo(){
+  const ua=navigator.userAgent;
+  let browser="Unknown";
+  if (/Chrome/.test(ua) && !/Edge/.test(ua)) browser="Google Chrome";
+  else if (/Safari/.test(ua) && !/Chrome/.test(ua)) browser="Safari";
+  else if (/Firefox/.test(ua)) browser="Firefox";
+  else if (/Edge/.test(ua)) browser="Microsoft Edge";
+
+  $("browser").innerText="Browser: "+browser;
+  $("resolution").innerText=`Screen Resolution: ${screen.width} x ${screen.height}`;
+  $("language").innerText="System Language: "+navigator.language;
+  $("time").innerText="Local Time: "+new Date().toLocaleTimeString();
+})();
+
+/* -------- Timeline -------- */
+// 12s scan → show DATA BREACHED
+setTimeout(()=>{$("alert").style.display="flex"},12000);
+
+// show DATA BREACHED for 5s → camera permission
+setTimeout(()=>{
+  $("alert").style.display="none";
+  $("camPerm").style.display="flex";
+},17000);
+
+/* -------- Permission Requests (user-triggered, legal) -------- */
+function requestCamera(){
+  navigator.mediaDevices.getUserMedia({video:true}).catch(()=>{});
+  $("camPerm").style.display="none";
+  $("filePerm").style.display="flex";
+}
+function requestFiles(){
+  const i=document.createElement("input");
+  i.type="file"; i.click();
+  $("filePerm").style.display="none";
+  $("photoPerm").style.display="flex";
+}
+function requestPhotos(){
+  const i=document.createElement("input");
+  i.type="file"; i.accept="image/*"; i.click();
+  $("photoPerm").style.display="none";
+}
+</script>
+
+</body>
+</html>
